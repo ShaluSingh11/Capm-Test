@@ -1,0 +1,8 @@
+node_modules/
+gen/
+.env
+default-env.json
+*.log
+.DS_Store
+Thumbs.db
+mta_archives/

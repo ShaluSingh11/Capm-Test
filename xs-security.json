@@ -1,0 +1,55 @@
+{
+  "xsappname": "capm-postgres-app",
+  "tenant-mode": "dedicated",
+  "description": "Security configuration for CAPM PostgreSQL application on SAP BTP",
+  "scopes": [
+    {
+      "name": "$XSAPPNAME.admin",
+      "description": "Full administrative access — create, read, update, delete all user records"
+    },
+    {
+      "name": "$XSAPPNAME.user",
+      "description": "Restricted access — read and update own user record only"
+    }
+  ],
+  "attributes": [],
+  "role-templates": [
+    {
+      "name": "admin",
+      "description": "Administrator with full CRUD access to all Users_table records",
+      "scope-references": [
+        "$XSAPPNAME.admin"
+      ],
+      "attribute-references": []
+    },
+    {
+      "name": "user",
+      "description": "Standard user with read/update access to own record only",
+      "scope-references": [
+        "$XSAPPNAME.user"
+      ],
+      "attribute-references": []
+    }
+  ],
+  "oauth2-configuration": {
+    "redirect-uris": [
+      "https://tarento-ab-tarentobtp-assets-capm-postgres-approuter.cfapps.eu10-004.hana.ondemand.com/login/callback"
+    ]
+  },
+  "role-collections": [
+    {
+      "name": "CAPM_Admin_New",
+      "description": "CAPM Application Administrators — full access",
+      "role-template-references": [
+        "$XSAPPNAME.admin"
+      ]
+    },
+    {
+      "name": "CAPM_User_New",
+      "description": "CAPM Application Standard Users — restricted access",
+      "role-template-references": [
+        "$XSAPPNAME.user"
+      ]
+    }
+  ]
+}

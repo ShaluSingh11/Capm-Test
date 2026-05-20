@@ -1,0 +1,15 @@
+{
+  "name": "capm-postgres-approuter",
+  "version": "1.0.0",
+  "description": "SAP Approuter for CAPM PostgreSQL application",
+  "private": true,
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "start": "node node_modules/@sap/approuter/approuter.js"
+  },
+  "dependencies": {
+    "@sap/approuter": "^16"
+  }
+}

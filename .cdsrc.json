@@ -1,0 +1,60 @@
+{
+  "requires": {
+    "db": {
+      "kind": "postgres",
+      "credentials": {
+        "schema": "CaP_Postgres"
+      }
+    }
+  },
+
+  "[development]": {
+    "requires": {
+      "db": {
+         "kind": "postgres",
+        "credentials": {
+          "host": "localhost",
+          "port": 5432,
+          "database": "capm_dev",
+          "user": "postgres",
+          "password": "postgres",
+          "schema": "CaP_Postgres"
+        }
+      },
+      "auth": {
+        "kind": "mocked",
+        "users": {
+          "jay.mukherjee@tarento.com": {
+            "password": "Tarento@1234",
+            "roles": ["admin"]
+          },
+          "bob@example.com": {
+            "password": "user123",
+            "roles": ["user"]
+          },
+          "charlie@example.com": {
+            "password": "Tarento@1234",
+            "roles": ["admin"]
+          },
+          "diana@example.com": {
+            "password": "user123",
+            "roles": ["user"]
+          }
+        }
+      }
+    }
+  },
+
+  "[production]": {
+    "requires": {
+      "auth": "xsuaa"
+    }
+  },
+
+  "log": {
+    "levels": {
+      "user-service": "info",
+      "db": "warn"
+    }
+  }
+}

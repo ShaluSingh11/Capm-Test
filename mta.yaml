@@ -1,0 +1,123 @@
+_schema-version: '3.1'
+ID: capm-postgres-app
+description: Enterprise SAP CAP application with PostgreSQL on SAP BTP Cloud Foundry
+version: 1.0.2
+
+# ─────────────────────────────────────────────────────────────────────────────
+# BUILD
+# ─────────────────────────────────────────────────────────────────────────────
+build-parameters:
+  before-all:
+    - builder: custom
+      commands:
+        - npm install
+        - npx cds build --production
+
+# ─────────────────────────────────────────────────────────────────────────────
+# MODULES
+# ─────────────────────────────────────────────────────────────────────────────
+modules:
+
+  # ── CAP Backend Service ───────────────────────────────────────────────────
+  - name: capm-postgres-srv
+    type: nodejs
+    path: gen/srv
+
+    parameters:
+      buildpack: nodejs_buildpack
+      memory: 256M
+      disk-quota: 512M
+
+    build-parameters:
+      builder: npm
+      ignore:
+        - default-env.json
+        - .env
+        - node_modules/
+
+    requires:
+      - name: capm-postgres-db
+      - name: capm-postgres-xsuaa
+
+    provides:
+      - name: srv-api
+        properties:
+          srv-url: ${default-url}
+
+  # ── SAP Approuter ─────────────────────────────────────────────────────────
+  - name: capm-postgres-approuter
+    type: approuter.nodejs
+    path: app/approuter
+
+    parameters:
+      memory: 128M
+      disk-quota: 256M
+
+    build-parameters:
+      builder: npm
+      ignore:
+        - default-env.json
+        - node_modules/
+
+    requires:
+      - name: capm-postgres-xsuaa
+
+      - name: srv-api
+        group: destinations
+        properties:
+          name: srv-api
+          url: ~{srv-url}
+          forwardAuthToken: true
+
+  # ── PostgreSQL DB Deployer ────────────────────────────────────────────────
+  - name: capm-postgres-db-deployer
+    type: nodejs
+    path: gen/pg
+
+    parameters:
+      buildpack: nodejs_buildpack
+      no-route: true
+      no-start: true
+      memory: 256M
+      disk-quota: 512M
+
+      tasks:
+        - name: deploy-db
+          command: npm start
+          memory: 256M
+          disk-quota: 512M
+
+    build-parameters:
+      builder: npm
+      ignore:
+        - default-env.json
+        - .env
+        - node_modules/
+
+    requires:
+      - name: capm-postgres-db
+
+# ─────────────────────────────────────────────────────────────────────────────
+# RESOURCES
+# ─────────────────────────────────────────────────────────────────────────────
+resources:
+
+  # ── Existing PostgreSQL Service ───────────────────────────────────────────
+  - name: capm-postgres-db
+    type: org.cloudfoundry.existing-service
+
+    parameters:
+      service-name: postgres
+
+  # ── XSUAA Authentication ──────────────────────────────────────────────────
+  - name: capm-postgres-xsuaa
+    type: org.cloudfoundry.managed-service
+
+    parameters:
+      service: xsuaa
+      service-plan: application
+      path: ./xs-security.json
+
+      config:
+        xsappname: capm-postgres-app
+        tenant-mode: dedicated
