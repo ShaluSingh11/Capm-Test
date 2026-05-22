@@ -1,16 +1,11 @@
 {
-  "authenticationMethod": "route",
-  "sessionTimeout": 30,
-  "logout": {
-    "logoutEndpoint": "/logout",
-    "logoutPage": "/"
-  },
+  "authenticationMethod": "none",
   "routes": [
     {
       "source": "^/api(.*)$",
       "target": "/api$1",
       "destination": "srv-api",
-      "authenticationType": "xsuaa",
+      "authenticationType": "none",
       "csrfProtection": false
     }
   ]
